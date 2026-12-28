@@ -37,6 +37,8 @@ If the release also changes the frontend, build `frontend/dist/` on a machine wi
 
 Review each command's result before continuing. For manual startup use the [Gunicorn command](installation.md#gunicorn). Review any changed examples before applying them to host configuration. To roll back, use the previous checkout with a matching backup in a separate directory.
 
+When replacing the protein FASTA, rebuild its bgzip/faidx files and keep `proteins.faa.gz`, `.fai` and `.gzi` together. The service invokes `samtools faidx` per request; verify the configured path and service-account permissions after updating the files.
+
 ## Diagnostics
 
 ```bash

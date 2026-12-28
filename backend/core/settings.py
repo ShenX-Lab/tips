@@ -33,7 +33,7 @@ MMSEQS_DIR = configured_path('MMSEQS_DB_DIR', 'mmseqs_db', REFERENCE_DIR)
 FOLDSEEK_DIR = configured_path('FOLDSEEK_DB_DIR', 'foldseek_db', REFERENCE_DIR)
 MMSEQS_ALL = configured_path('MMSEQS_ALL', 'All_70pLDDT_db/all_70pLDDT', MMSEQS_DIR)
 FOLDSEEK_ALL = configured_path('FOLDSEEK_ALL', 'All_70pLDDT_db/all_70pLDDT', FOLDSEEK_DIR)
-BLAST_DB = configured_path('BLAST_DB', 'blast_db/all_db/all', REFERENCE_DIR)
+PROTEIN_FASTA = configured_path('TIPS_PROTEIN_FASTA', 'proteins.faa.gz', REFERENCE_DIR)
 TIPS_TEMP_DIR = configured_path('TIPS_TEMP_DIR', 'temp')
 TIPS_TRUST_PROXY = os.getenv('TIPS_TRUST_PROXY', '0') == '1'
 TIPS_STATS_ENABLED = os.getenv('TIPS_STATS_ENABLED', '1') == '1'

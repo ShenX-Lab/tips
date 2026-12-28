@@ -1,11 +1,13 @@
 import os
 import tempfile
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 from rest_framework.test import APIClient
 
+from tips.views.file2ui import DownloadData, SequenceSourceUnavailable
 from tips.views.my_module import FileReshape
 
 
@@ -90,3 +92,50 @@ class ApiValidationTests(SimpleTestCase):
         )
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.data['error'], 'tips_id must be a non-empty list')
+
+
+class SequenceDownloadTests(SimpleTestCase):
+    @staticmethod
+    def make_source(tmp):
+        fasta = Path(tmp) / 'proteins.faa.gz'
+        fasta.write_bytes(b'')
+        Path(str(fasta) + '.fai').write_text('')
+        Path(str(fasta) + '.gzi').write_bytes(b'')
+        return fasta
+
+    def test_get_sequence_uses_samtools_faidx(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fasta = self.make_source(tmp)
+            with override_settings(PROTEIN_FASTA=fasta), patch(
+                'tips.views.file2ui.subprocess.run'
+            ) as run_mock:
+                run_mock.return_value.stdout = '>P000000000001\nMKTAY\n'
+                result = DownloadData.get_sequence(
+                    {'P000000000002', 'P000000000001'}
+                )
+        self.assertEqual(result, '>P000000000001\nMKTAY\n')
+        command = run_mock.call_args.args[0]
+        self.assertEqual(command, [
+            'samtools', 'faidx', str(fasta),
+            'P000000000001', 'P000000000002',
+        ])
+        self.assertTrue(run_mock.call_args.kwargs['check'])
+
+    def test_get_sequence_requires_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fasta = Path(tmp) / 'proteins.faa.gz'
+            fasta.write_bytes(b'')
+            with override_settings(PROTEIN_FASTA=fasta):
+                with self.assertRaises(SequenceSourceUnavailable):
+                    DownloadData.get_sequence({'P000000000001'})
+
+    def test_get_sequence_reports_missing_samtools(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fasta = self.make_source(tmp)
+            with override_settings(PROTEIN_FASTA=fasta), patch(
+                'tips.views.file2ui.subprocess.run',
+                side_effect=FileNotFoundError('samtools'),
+            ):
+                with self.assertRaises(SequenceSourceUnavailable) as caught:
+                    DownloadData.get_sequence({'P000000000001'})
+        self.assertIn('samtools', str(caught.exception))

@@ -10,7 +10,7 @@ Start in the checkout root on Linux. Run application commands as the account tha
 | Nginx | Serve the frontend, public files and API |
 | Bash, OpenSSL and curl | Configuration and HTTP checks |
 | Node.js 22.12+ and npm | Optional: build the Vue frontend only; not needed to serve it |
-| MMseqs2, Foldseek and BLAST+ | Optional data features require the corresponding software and reference data |
+| MMseqs2, Foldseek, samtools and bgzip | Optional data features require the corresponding software and reference data |
 
 Use an interpreter where your account can install packages. On a distribution with an externally managed Python, use the distribution's supported package workflow or another environment you manage. Leave system package protections enabled.
 
@@ -35,7 +35,7 @@ Check mounts and edit `.env` before initialization. Top-level paths may be absol
 | `TIPS_DB_DIR` | `./data/reference` | External reference files |
 | `TIPS_TEMP_DIR` | `./temp` | Writable private scratch space |
 
-`STRUCTURE_DIR` and `TIPS_GEOIP_DB` resolve under the files directory. `MMSEQS_DB_DIR`, `FOLDSEEK_DB_DIR` and `BLAST_DB` resolve under the reference directory. Each `*_ALL` path resolves under its respective tool directory. See the [example settings](../.env.example). Missing GeoIP data yields unknown locations. Local visits are ignored by default.
+`STRUCTURE_DIR` and `TIPS_GEOIP_DB` resolve under the files directory. `MMSEQS_DB_DIR`, `FOLDSEEK_DB_DIR` and `TIPS_PROTEIN_FASTA` resolve under the reference directory. Each `*_ALL` path resolves under its respective tool directory. See the [example settings](../.env.example). Missing GeoIP data yields unknown locations. Local visits are ignored by default.
 
 ```bash
 python backend/manage.py init_sqlite
@@ -44,6 +44,15 @@ python backend/manage.py check
 ```
 
 A missing default catalog creates empty indexed tables. A missing custom filename stops initialization. Existing metadata is checked for required columns and opened read-only. Migrations apply to `runtime.sqlite3`.
+
+For sequence downloads, prepare a bgzip-compressed protein FASTA and its faidx index:
+
+```bash
+bgzip proteins.faa
+samtools faidx proteins.faa.gz
+```
+
+Place `proteins.faa.gz`, `proteins.faa.gz.fai` and `proteins.faa.gz.gzi` in the reference directory. Set `TIPS_PROTEIN_FASTA=proteins.faa.gz` (relative to `TIPS_DB_DIR`) or an absolute path. FASTA record names must exactly match `tips_id` values and be unique. `samtools` must be available on the service account's `PATH`; `bgzip` is only needed when preparing the file. A missing FASTA or index returns HTTP 503 for sequence downloads.
 
 ## Frontend
 

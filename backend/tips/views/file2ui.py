@@ -5,6 +5,7 @@ import re
 import subprocess
 import zipfile
 from io import BytesIO
+from pathlib import Path
 
 from django.conf import settings
 from django.http import FileResponse, HttpResponse
@@ -16,6 +17,10 @@ from rest_framework.views import APIView
 from tips.models import DataInfo
 
 logger = logging.getLogger(__name__)
+
+
+class SequenceSourceUnavailable(Exception):
+    """The local FASTA source or its samtools extractor is unavailable."""
 
 
 @api_view(['GET'])
@@ -106,11 +111,14 @@ class DownloadData(APIView):
         if down_type == 'both':
             try:
                 fasta_text = self.get_sequence(found_ids)
-            except FileNotFoundError:
-                return Response({'error': 'blastdbcmd is not installed on this server'},
+            except SequenceSourceUnavailable as exc:
+                return Response({'error': str(exc)},
                                 status=status.HTTP_503_SERVICE_UNAVAILABLE)
+            except subprocess.TimeoutExpired:
+                return Response({'error': 'Sequence extraction timed out'},
+                                status=status.HTTP_504_GATEWAY_TIMEOUT)
             except subprocess.CalledProcessError as exc:
-                return Response({'error': 'Blast command failed', 'details': exc.stderr},
+                return Response({'error': 'Sequence extraction failed', 'details': exc.stderr},
                                 status=status.HTTP_400_BAD_REQUEST)
             buffer = self.create_zip_in_memory(data_infos, fasta_text)
             if len(found_ids) == 1:
@@ -141,11 +149,14 @@ class DownloadData(APIView):
         else:
             try:
                 fasta_text = self.get_sequence(found_ids)
-            except FileNotFoundError:
-                return Response({'error': 'blastdbcmd is not installed on this server'},
+            except SequenceSourceUnavailable as exc:
+                return Response({'error': str(exc)},
                                 status=status.HTTP_503_SERVICE_UNAVAILABLE)
+            except subprocess.TimeoutExpired:
+                return Response({'error': 'Sequence extraction timed out'},
+                                status=status.HTTP_504_GATEWAY_TIMEOUT)
             except subprocess.CalledProcessError as exc:
-                return Response({'error': 'Blast command failed', 'details': exc.stderr},
+                return Response({'error': 'Sequence extraction failed', 'details': exc.stderr},
                                 status=status.HTTP_400_BAD_REQUEST)
             if fasta_text is None:
                 return Response({'error': 'Fasta file not found'},
@@ -197,13 +208,20 @@ class DownloadData(APIView):
 
     @staticmethod
     def get_sequence(seq_list):
-        seq_ids = ','.join(sorted(seq_list))
-        blast_cmd = [
-            'blastdbcmd',
-            '-db', str(settings.BLAST_DB),
-            '-entry', seq_ids,
-            '-dbtype', 'prot'
-        ]
-        result = subprocess.run(blast_cmd, capture_output=True, text=True,
-                                check=True, timeout=300)
+        fasta = Path(settings.PROTEIN_FASTA)
+        fai = fasta.with_name(fasta.name + '.fai')
+        gzi = fasta.with_name(fasta.name + '.gzi')
+        if not fasta.is_file() or not fai.is_file() or not gzi.is_file():
+            raise SequenceSourceUnavailable(
+                'Protein FASTA or its samtools index is unavailable on this server'
+            )
+        command = ['samtools', 'faidx', str(fasta), *sorted(seq_list)]
+        try:
+            result = subprocess.run(
+                command, capture_output=True, text=True, check=True, timeout=300
+            )
+        except FileNotFoundError as exc:
+            raise SequenceSourceUnavailable(
+                'samtools is not installed on this server'
+            ) from exc
         return result.stdout
