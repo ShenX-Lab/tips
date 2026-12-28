@@ -9,7 +9,7 @@ Start in the checkout root on Linux. Run application commands as the account tha
 | Python 3.15.3 with pip and SQLite 3.31+ | Django, Gunicorn and database tools |
 | Nginx | Serve the frontend, public files and API |
 | Bash, OpenSSL and curl | Configuration and HTTP checks |
-| Node.js 22.12+ and npm | Optional: build the Vue frontend only; not needed to serve it |
+| Node.js 22.12+ and npm | Optional: build the Vue frontend; needed on the server only when building there; not needed to serve it |
 | MMseqs2, Foldseek, samtools and bgzip | Optional data features require the corresponding software and reference data |
 
 Use an interpreter where your account can install packages. On a distribution with an externally managed Python, use the distribution's supported package workflow or another environment you manage. Leave system package protections enabled.
@@ -55,23 +55,23 @@ Place `proteins.faa.gz`, `proteins.faa.gz.fai` and `proteins.faa.gz.gzi` in the 
 
 ## Frontend
 
-The server only needs the compiled static files in `frontend/dist/`. The recommended workflow is to build them on a development machine with Node.js 22.12+ and npm and upload the result. The server does not need Node.js or npm.
+The Vue source lives in `frontend-source/`. The build writes the deployable static site to `frontend/`; the server only needs that directory. Building requires Node.js 22.12+ and npm, but serving the files does not.
 
-On the build machine, from the checkout:
-
-```bash
-(cd frontend && npm ci && npm run build-only)
-```
-
-Upload only the compiled directory to the same path in the server's checkout, for example
+On a build machine, from the checkout:
 
 ```bash
-rsync -az frontend/dist/ user@server:/opt/tips/frontend/dist/
+(cd frontend-source && npm ci && npm run build-only)
 ```
 
-Replace `user@server` and `/opt/tips` with your server and checkout path. Do not upload `frontend/node_modules/`. The output is static and works on Linux regardless of the operating system or CPU architecture of the build machine.
+This writes `frontend/index.html`, assets and other static files. To build on your laptop and deploy to the server, upload only `frontend/`:
 
-Alternatively, if Node.js 22.12+ and npm are installed on the server, run the same build command there. `frontend/dist/` is not tracked by Git, so a fresh clone needs either uploaded build output or a local build. Point the Nginx `root` at this directory as described below.
+```bash
+rsync -az frontend/ user@server:/opt/tips/frontend/
+```
+
+Replace `user@server` and `/opt/tips` with your server and checkout path. Do not upload `frontend-source/node_modules/`. The output is static and works on Linux regardless of the operating system or CPU architecture of the build machine.
+
+To build on the server instead, install Node.js 22.12+ and npm there and run the same command in the checkout; the built files appear in `frontend/`. `frontend/` is generated and is not tracked by Git, so a fresh clone needs a build. Point the Nginx `root` at `frontend/` as described below.
 
 ## Gunicorn
 
@@ -85,7 +85,7 @@ Keep this process running while checking the site. In another terminal try `curl
 
 Adapt [the server block](../config/nginx.conf.example) and include it once in the host Nginx `http` context. On Ubuntu, a common location is `/etc/nginx/conf.d/tips.conf`. Check for existing sites and port conflicts first. Nginx does not read `.env`.
 
-1. Set `root` to the absolute path of `frontend/dist`. Set the two aliases to the public directories under `TIPS_DATA_DIR`, keeping trailing slashes.
+1. Set `root` to the absolute path of `frontend/`. Set the two aliases to the public directories under `TIPS_DATA_DIR`, keeping trailing slashes.
 2. Grant the Nginx worker traversal of parent directories and read access to public files. The setup helper creates private directories. Grant narrowly scoped access or publish public files in a separate web root. Keep `.env`, SQLite and reference files private.
 3. Match `proxy_pass` to `API_PORT`. The example listens on `127.0.0.1:8080`. For public access configure your domain, TLS and `DJANGO_ALLOWED_HOSTS` and leave `DJANGO_DEBUG=0`.
 4. Review the site configuration before reloading your host service.

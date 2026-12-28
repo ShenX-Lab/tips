@@ -4,7 +4,7 @@ TIPS is a Vue website and Django API for browsing and downloading insect protein
 
 ## Run on Linux
 
-Choose your own Python 3.15.3 environment and install the packages there. Nginx serves the compiled website and proxies API requests to Gunicorn. Only Nginx and Gunicorn need to keep running. Node.js is not required on the server when you deploy a frontend built elsewhere.
+Choose your own Python 3.15.3 environment and install the packages there. Nginx serves the compiled website and proxies API requests to Gunicorn. Only Nginx and Gunicorn need to keep running. Node.js is needed only to build the frontend, not to serve it.
 
 On the server, from the checkout root:
 
@@ -19,14 +19,19 @@ python backend/manage.py migrate --noinput
 python -m gunicorn -c config/gunicorn.conf.py core.wsgi:application
 ```
 
-Build the Vue frontend on any machine with Node.js 22.12+ and npm, such as your laptop, then upload only the compiled `frontend/dist/` directory to the server:
+Build the Vue frontend from `frontend-source/` with Node.js 22.12+ and npm. The build writes the deployable site to `frontend/`:
 
 ```bash
-(cd frontend && npm ci && npm run build-only)
-rsync -az frontend/dist/ user@server:/opt/tips/frontend/dist/
+(cd frontend-source && npm ci && npm run build-only)
 ```
 
-Replace `user@server` and `/opt/tips` with your server and checkout path. The server needs no Node.js or npm. If Node.js is installed there, you can run the build command directly on the server instead.
+Upload only the compiled `frontend/` directory to the server, or run the same build command on the server if Node.js is installed there:
+
+```bash
+rsync -az frontend/ user@server:/opt/tips/frontend/
+```
+
+Replace `user@server` and `/opt/tips` with your server and checkout path. Do not upload `frontend-source/node_modules/`. The server does not need Node.js at runtime. `frontend/` is generated and is not tracked by Git.
 
 Gunicorn serves the API on `127.0.0.1:8000`. Follow the [host Nginx instructions](docs/installation.md#host-nginx) to serve the website at [localhost:8080](http://127.0.0.1:8080/). The sample paths assume `/opt/tips`. Adjust them to your installation.
 
