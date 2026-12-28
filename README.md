@@ -4,7 +4,7 @@ TIPS is a Vue website and Django API for browsing and downloading insect protein
 
 ## Run on Linux
 
-Choose your own Python 3.12 environment and install the packages there. Nginx serves the compiled website and proxies API requests to Gunicorn. Only Nginx and Gunicorn need to keep running. Node.js is not required on the server when you deploy a frontend built elsewhere.
+Choose your own Python 3.15.3 environment and install the packages there. Nginx serves the compiled website and proxies API requests to Gunicorn. Only Nginx and Gunicorn need to keep running. Node.js is not required on the server when you deploy a frontend built elsewhere.
 
 On the server, from the checkout root:
 

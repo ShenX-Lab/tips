@@ -6,7 +6,7 @@ Start in the checkout root on Linux. Run application commands as the account tha
 
 | Software | Use |
 |---|---|
-| Python 3.12 with pip and SQLite 3.31+ | Django, Gunicorn and database tools |
+| Python 3.15.3 with pip and SQLite 3.31+ | Django, Gunicorn and database tools |
 | Nginx | Serve the frontend, public files and API |
 | Bash, OpenSSL and curl | Configuration and HTTP checks |
 | Node.js 22.12+ and npm | Optional: build the Vue frontend only; not needed to serve it |
