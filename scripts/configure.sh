@@ -14,6 +14,5 @@ key=$(openssl rand -hex 32)
         if [[ $line == DJANGO_SECRET_KEY= ]]; then line+=$key; fi
         printf '%s\n' "$line"
     done < .env.example
-    printf 'TIPS_UID=%s\nTIPS_GID=%s\n' "$(id -u)" "$(id -g)"
 } > .env
 mkdir -p database data/files data/reference temp

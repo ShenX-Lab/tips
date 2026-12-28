@@ -1,4 +1,4 @@
-"""Run with `python - < docker/test_sqlite.py` inside the app working directory."""
+"""Run from the checkout with python scripts/test_sqlite.py."""
 import os
 import secrets
 import sqlite3
@@ -69,5 +69,8 @@ def main(root):
 
 
 if __name__ == '__main__':
+    backend = Path(__file__).resolve().parents[1] / 'mysite'
+    os.chdir(backend)
+    sys.path.insert(0, str(backend))
     with TemporaryDirectory() as tmp:
         main(Path(tmp))

@@ -1,26 +1,25 @@
 # TIPS
 
-TIPS serves a Vue website and a Django API. Choose one deployment per data directory. Both use the same source tree, Nginx, Gunicorn and two SQLite files. A first launch creates an empty catalog for checking the installation. The research datasets are distributed separately.
+TIPS is a Vue website and Django API for browsing and downloading insect protein data. The API reads a SQLite catalog and stores visits and sessions in a separate SQLite database. Research datasets are distributed separately. A fresh installation starts with an empty catalog.
 
-## Quick start with Docker
+## Run on Linux
 
-Use an x86-64 Linux host with AVX2, Docker Engine, Compose v2, Bash and OpenSSL. From a fresh source checkout, run
+Choose your own Python 3.12 environment and install the packages there. Use Node.js 22.12+ and npm to build the frontend. Nginx serves the compiled website and proxies API requests to Gunicorn. Only Nginx and Gunicorn need to keep running.
 
 ```bash
+git clone https://github.com/ShenX-Lab/tips.git
+cd tips
+python -m pip install -r requirements.txt
 bash scripts/configure.sh
-docker compose up -d --build --wait
-curl -fsS -X POST http://127.0.0.1:8080/tips_api/get_orders/
+# Review .env before initializing the databases.
+python mysite/manage.py init_sqlite
+python mysite/manage.py migrate --noinput
+(cd frontend && npm ci && npm run build-only)
+python -m gunicorn -c config/gunicorn.conf.py mysite.wsgi:application
 ```
 
-Open [the local website](http://127.0.0.1:8080/). Expect an empty orders list before installing data. The build downloads dependencies and compiles the frontend locally. Only the `app` container runs. No project image download or separate database server is required.
+Gunicorn serves the API on `127.0.0.1:8000`. Follow the [host Nginx instructions](docs/installation.md#host-nginx) to serve the website at [localhost:8080](http://127.0.0.1:8080/). The sample paths assume `/opt/tips`. Adjust them to your installation.
 
-## Native Linux
-
-With Python 3.12, Node 22.12+, npm and Nginx installed, run `bash deploy/native/install.sh` from a dedicated checkout. Follow the [systemd instructions](docs/installation.md#native-linux) to start both processes as your user.
-
-## Guides
-
-- [Installation and configuration](docs/installation.md) covers host requirements, data paths and development.
-- [Maintenance](docs/maintenance.md) covers logs, backups, upgrades, migration and tests.
-
-Keep the generated `.env` private. Store SQLite on a local filesystem. The historical MySQL release instructions and SQL schema apply only to archived releases.
+- [Installation and configuration](docs/installation.md) covers dependencies, data directories and optional systemd startup.
+- [Maintenance](docs/maintenance.md) covers upgrades, backups, recovery and checks. Existing installations should read it before updating.
+- [License](LICENSE)

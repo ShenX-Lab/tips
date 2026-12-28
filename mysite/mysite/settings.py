@@ -158,7 +158,7 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Supervisor and journald capture stderr without requiring a writable source tree.
+# Log to stderr so the service manager can capture output.
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,

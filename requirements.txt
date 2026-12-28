@@ -1,4 +1,4 @@
-# Python 3.12. Shared by native and Docker deployments.
+# Use Python 3.12 in your preferred environment.
 Django==5.1.3
 djangorestframework==3.17.1
 django-cors-headers==4.7.0
