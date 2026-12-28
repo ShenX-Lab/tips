@@ -22,7 +22,7 @@ python -m gunicorn -c config/gunicorn.conf.py core.wsgi:application
 Build the Vue frontend from `frontend-source/` with Node.js 22.12+ and npm. The build writes the deployable site to `frontend/`:
 
 ```bash
-(cd frontend-source && npm ci && npm run build-only)
+(cd frontend-source && npm ci && npm run build)
 ```
 
 Upload only the compiled `frontend/` directory to the server, or run the same build command on the server if Node.js is installed there:

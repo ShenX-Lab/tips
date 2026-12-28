@@ -33,7 +33,7 @@ sudo systemctl start tips.service
 bash scripts/check.sh http://127.0.0.1:8080
 ```
 
-If the release also changes the frontend, rebuild it from `frontend-source/` with Node.js 22.12+ using `(cd frontend-source && npm ci && npm run build-only)`. This writes the deployable site to `frontend/`. Build on your laptop and upload `frontend/`, or run the same command on the server when Node.js is installed there. The server does not need Node.js at runtime. Upload the frontend from the same release as the backend so the interface and API stay compatible. Static-only frontend updates do not require restarting Gunicorn.
+If the release also changes the frontend, rebuild it from `frontend-source/` with Node.js 22.12+ using `(cd frontend-source && npm ci && npm run build)`. This writes the deployable site to `frontend/`. Build on your laptop and upload `frontend/`, or run the same command on the server when Node.js is installed there. The server does not need Node.js at runtime. Upload the frontend from the same release as the backend so the interface and API stay compatible. Static-only frontend updates do not require restarting Gunicorn.
 
 Review each command's result before continuing. For manual startup use the [Gunicorn command](installation.md#gunicorn). Review any changed examples before applying them to host configuration. To roll back, use the previous checkout with a matching backup in a separate directory.
 
