@@ -5,8 +5,8 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'mysite'))
-from mysite.settings import METADATA_PATH, SQLITE_DIR
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'backend'))
+from core.settings import METADATA_PATH, SQLITE_DIR
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('destination', type=Path)

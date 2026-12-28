@@ -12,10 +12,10 @@ cd tips
 python -m pip install -r requirements.txt
 bash scripts/configure.sh
 # Review .env before initializing the databases.
-python mysite/manage.py init_sqlite
-python mysite/manage.py migrate --noinput
+python backend/manage.py init_sqlite
+python backend/manage.py migrate --noinput
 (cd frontend && npm ci && npm run build-only)
-python -m gunicorn -c config/gunicorn.conf.py mysite.wsgi:application
+python -m gunicorn -c config/gunicorn.conf.py core.wsgi:application
 ```
 
 Gunicorn serves the API on `127.0.0.1:8000`. Follow the [host Nginx instructions](docs/installation.md#host-nginx) to serve the website at [localhost:8080](http://127.0.0.1:8080/). The sample paths assume `/opt/tips`. Adjust them to your installation.

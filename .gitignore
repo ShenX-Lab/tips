@@ -1,9 +1,9 @@
 dist/
 node_modules/
-/mysite/temp/
-/mysite/dist/
-/mysite/.idea/
-/mysite/*.log
+/backend/temp/
+/backend/dist/
+/backend/.idea/
+/backend/*.log
 .idea/
 __pycache__/
 *.py[cod]

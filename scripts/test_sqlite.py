@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 def main(root):
     os.environ.update(
-        DJANGO_SETTINGS_MODULE='mysite.settings', DJANGO_SECRET_KEY=secrets.token_hex(32),
+        DJANGO_SETTINGS_MODULE='core.settings', DJANGO_SECRET_KEY=secrets.token_hex(32),
         TIPS_TEMP_DIR=str(root / 'temp'), TIPS_METADATA_PATH='metadata.sqlite3',
         TIPS_SQLITE_DIR=str(root), TIPS_STATS_ENABLED='1',
         TIPS_STATS_ALLOW_LOCAL='1', DJANGO_ALLOWED_HOSTS='testserver',
@@ -69,7 +69,7 @@ def main(root):
 
 
 if __name__ == '__main__':
-    backend = Path(__file__).resolve().parents[1] / 'mysite'
+    backend = Path(__file__).resolve().parents[1] / 'backend'
     os.chdir(backend)
     sys.path.insert(0, str(backend))
     with TemporaryDirectory() as tmp:

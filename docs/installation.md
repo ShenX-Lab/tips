@@ -38,9 +38,9 @@ Check mounts and edit `.env` before initialization. Top-level paths may be absol
 `STRUCTURE_DIR` and `TIPS_GEOIP_DB` resolve under the files directory. `MMSEQS_DB_DIR`, `FOLDSEEK_DB_DIR` and `BLAST_DB` resolve under the reference directory. Each `*_ALL` path resolves under its respective tool directory. See the [example settings](../.env.example). Missing GeoIP data yields unknown locations. Local visits are ignored by default.
 
 ```bash
-python mysite/manage.py init_sqlite
-python mysite/manage.py migrate --noinput
-python mysite/manage.py check
+python backend/manage.py init_sqlite
+python backend/manage.py migrate --noinput
+python backend/manage.py check
 (cd frontend && npm ci && npm run build-only)
 ```
 
@@ -49,7 +49,7 @@ A missing default catalog creates empty indexed tables. A missing custom filenam
 ## Gunicorn
 
 ```bash
-python -m gunicorn -c config/gunicorn.conf.py mysite.wsgi:application
+python -m gunicorn -c config/gunicorn.conf.py core.wsgi:application
 ```
 
 Keep this process running while checking the site. In another terminal try `curl -fsS http://127.0.0.1:8000/tips_api/get_server_load/`. Set `API_PORT` and `GUNICORN_WORKERS` as needed. Keep the API on loopback. Trust proxy headers only when Nginx controls incoming requests.

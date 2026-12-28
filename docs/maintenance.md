@@ -27,8 +27,8 @@ sudo systemctl stop tips.service
 git pull --ff-only
 python -m pip install -r requirements.txt
 python -m pip check
-python mysite/manage.py init_sqlite
-python mysite/manage.py migrate --noinput
+python backend/manage.py init_sqlite
+python backend/manage.py migrate --noinput
 (cd frontend && npm ci && npm run build-only)
 sudo systemctl start tips.service
 bash scripts/check.sh http://127.0.0.1:8080
@@ -39,8 +39,8 @@ Review each command's result before continuing. For manual startup use the [Guni
 ## Diagnostics
 
 ```bash
-python mysite/manage.py check
-(cd mysite && python manage.py test)
+python backend/manage.py check
+(cd backend && python manage.py test)
 python scripts/test_sqlite.py
 ```
 
