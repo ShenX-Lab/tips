@@ -23,6 +23,7 @@ Build the Vue frontend from `frontend-source/` with Node.js 22.12+ and npm. The 
 
 ```bash
 (cd frontend-source && npm ci && npm run build)
+# The default base path is /tips/. Set VITE_BASE=/ to serve at the site root.
 ```
 
 Upload only the compiled `frontend/` directory to the server, or run the same build command on the server if Node.js is installed there:

@@ -121,7 +121,7 @@ const codeOf = (props: any): string => {
 
 const loadGeoJson = async () => {
   if (geoData) return;
-  const response = await fetch('/geo/world.geojson');
+  const response = await fetch(`${import.meta.env.BASE_URL}geo/world.geojson`);
   if (!response.ok) {
     throw new Error(`Failed to load map data (${response.status})`);
   }

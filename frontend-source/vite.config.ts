@@ -6,9 +6,11 @@ import vueJsx from '@vitejs/plugin-vue-jsx'
 import { createHtmlPlugin } from 'vite-plugin-html';
 
 const apiTarget = process.env.VITE_API_TARGET || 'http://127.0.0.1:8000';
+const basePath = process.env.VITE_BASE || '/tips/';
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: basePath,
   plugins: [
     vue(),
     vueJsx(),

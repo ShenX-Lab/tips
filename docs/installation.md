@@ -61,6 +61,7 @@ On a build machine, from the checkout:
 
 ```bash
 (cd frontend-source && npm ci && npm run build)
+# The default base path is /tips/. Set VITE_BASE=/ to serve at the site root.
 ```
 
 This writes `frontend/index.html`, assets and other static files. To build on your laptop and deploy to the server, upload only `frontend/`:
