@@ -7,9 +7,9 @@ Start in the checkout root on Linux. Run application commands as the account tha
 | Software | Use |
 |---|---|
 | Python 3.12 with pip and SQLite 3.31+ | Django, Gunicorn and database tools |
-| Node.js 22.12+ and npm | Build the Vue frontend |
 | Nginx | Serve the frontend, public files and API |
 | Bash, OpenSSL and curl | Configuration and HTTP checks |
+| Node.js 22.12+ and npm | Optional: build the Vue frontend only; not needed to serve it |
 | MMseqs2, Foldseek and BLAST+ | Optional data features require the corresponding software and reference data |
 
 Use an interpreter where your account can install packages. On a distribution with an externally managed Python, use the distribution's supported package workflow or another environment you manage. Leave system package protections enabled.
@@ -41,10 +41,29 @@ Check mounts and edit `.env` before initialization. Top-level paths may be absol
 python backend/manage.py init_sqlite
 python backend/manage.py migrate --noinput
 python backend/manage.py check
+```
+
+A missing default catalog creates empty indexed tables. A missing custom filename stops initialization. Existing metadata is checked for required columns and opened read-only. Migrations apply to `runtime.sqlite3`.
+
+## Frontend
+
+The server only needs the compiled static files in `frontend/dist/`. The recommended workflow is to build them on a development machine with Node.js 22.12+ and npm and upload the result. The server does not need Node.js or npm.
+
+On the build machine, from the checkout:
+
+```bash
 (cd frontend && npm ci && npm run build-only)
 ```
 
-A missing default catalog creates empty indexed tables. A missing custom filename stops initialization. Existing metadata is checked for required columns and opened read-only. Migrations apply to `runtime.sqlite3`. The frontend build refreshes `frontend/node_modules` and `frontend/dist`.
+Upload only the compiled directory to the same path in the server's checkout, for example
+
+```bash
+rsync -az frontend/dist/ user@server:/opt/tips/frontend/dist/
+```
+
+Replace `user@server` and `/opt/tips` with your server and checkout path. Do not upload `frontend/node_modules/`. The output is static and works on Linux regardless of the operating system or CPU architecture of the build machine.
+
+Alternatively, if Node.js 22.12+ and npm are installed on the server, run the same build command there. `frontend/dist/` is not tracked by Git, so a fresh clone needs either uploaded build output or a local build. Point the Nginx `root` at this directory as described below.
 
 ## Gunicorn
 

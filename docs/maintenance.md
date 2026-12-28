@@ -29,10 +29,11 @@ python -m pip install -r requirements.txt
 python -m pip check
 python backend/manage.py init_sqlite
 python backend/manage.py migrate --noinput
-(cd frontend && npm ci && npm run build-only)
 sudo systemctl start tips.service
 bash scripts/check.sh http://127.0.0.1:8080
 ```
+
+If the release also changes the frontend, build `frontend/dist/` on a machine with Node.js 22.12+ using `(cd frontend && npm ci && npm run build-only)` and upload that directory to the server's `frontend/dist/`. If Node.js is installed on the server, you can build there instead. The server does not need Node.js at runtime. Upload the frontend from the same release as the backend so the interface and API stay compatible. Static-only frontend updates do not require restarting Gunicorn.
 
 Review each command's result before continuing. For manual startup use the [Gunicorn command](installation.md#gunicorn). Review any changed examples before applying them to host configuration. To roll back, use the previous checkout with a matching backup in a separate directory.
 
