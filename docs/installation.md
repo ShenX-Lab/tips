@@ -21,21 +21,21 @@ python -m pip check
 bash scripts/configure.sh
 ```
 
-The helper creates a private `.env` with a random key and prepares default directories. It refuses to overwrite an existing configuration. Alternatively, copy `.env.example` to `.env`, restrict it to the application account and supply a unique `DJANGO_SECRET_KEY`. Keep this key stable across upgrades. Environment variables take precedence over `.env`.
+The helper creates a private `.env` with a random key, replaces `/opt/tips` with the checkout path, and prepares default directories. It refuses to overwrite an existing configuration. Alternatively, copy `.env.example` to `.env`, restrict it to the application account and supply a unique `DJANGO_SECRET_KEY`. Keep this key stable across upgrades. Environment variables take precedence over `.env`.
 
 ## Data paths
 
-Check mounts and edit `.env` before initialization. Top-level paths may be absolute or relative to the checkout. Keep private files outside the frontend and public download directories.
+Check mounts and edit `.env` before initialization. Use absolute paths in `.env` for clarity. The template uses `/opt/tips`; `configure.sh` replaces that prefix with the checkout path when creating `.env`. Edit the values to place data on another disk. Keep private files outside the frontend and public download directories.
 
-| Variable | Default | Purpose |
+| Variable | Example | Purpose |
 |---|---|---|
-| `TIPS_SQLITE_DIR` | `./database` | Writable local disk for SQLite and its WAL files. Avoid network filesystems. |
-| `TIPS_METADATA_PATH` | `metadata.sqlite3` | Catalog relative to the SQLite directory |
-| `TIPS_DATA_DIR` | `./data/files` | Public `media/` and `tips_data/`, private structures and optional GeoIP file |
-| `TIPS_DB_DIR` | `./data/reference` | External reference files |
-| `TIPS_TEMP_DIR` | `./temp` | Writable private scratch space |
+| `TIPS_SQLITE_DIR` | `/opt/tips/database` | Writable local disk for SQLite and its WAL files. Avoid network filesystems. |
+| `TIPS_METADATA_PATH` | `/opt/tips/database/metadata.sqlite3` | Full path to the catalog |
+| `TIPS_DATA_DIR` | `/opt/tips/data/files` | Public `media/` and `tips_data/`, private structures and optional GeoIP file |
+| `TIPS_DB_DIR` | `/opt/tips/data/reference` | External reference files |
+| `TIPS_TEMP_DIR` | `/opt/tips/temp` | Writable private scratch space |
 
-`STRUCTURE_DIR` and `TIPS_GEOIP_DB` resolve under the files directory. `MMSEQS_DB_DIR`, `FOLDSEEK_DB_DIR` and `TIPS_PROTEIN_FASTA` resolve under the reference directory. Each `*_ALL` path resolves under its respective tool directory. See the [example settings](../.env.example). Missing GeoIP data yields unknown locations. Local visits are ignored by default.
+The template uses full absolute paths for every entry. `TIPS_METADATA_PATH` is the catalog path; `STRUCTURE_DIR` and `TIPS_GEOIP_DB` are under the files directory; `MMSEQS_DB_DIR`, `FOLDSEEK_DB_DIR` and `TIPS_PROTEIN_FASTA` are under the reference directory; each `*_ALL` is a full path. Relative values are still accepted and resolve against their respective parent directory, but absolute paths are recommended. See the [example settings](../.env.example). Missing GeoIP data yields unknown locations. Local visits are ignored by default.
 
 ```bash
 python backend/manage.py init_sqlite
@@ -52,7 +52,7 @@ bgzip proteins.faa
 samtools faidx proteins.faa.gz
 ```
 
-Place `proteins.faa.gz`, `proteins.faa.gz.fai` and `proteins.faa.gz.gzi` in the reference directory. Set `TIPS_PROTEIN_FASTA=proteins.faa.gz` (relative to `TIPS_DB_DIR`) or an absolute path. FASTA record names must exactly match `tips_id` values and be unique. `samtools` must be available on the service account's `PATH`; `bgzip` is only needed when preparing the file. A missing FASTA or index returns HTTP 503 for sequence downloads.
+Place `proteins.faa.gz`, `proteins.faa.gz.fai` and `proteins.faa.gz.gzi` in the reference directory. Set `TIPS_PROTEIN_FASTA` to the absolute path, for example `/opt/tips/data/reference/proteins.faa.gz`. FASTA record names must exactly match `tips_id` values and be unique. `samtools` must be available on the service account's `PATH`; `bgzip` is only needed when preparing the file. A missing FASTA or index returns HTTP 503 for sequence downloads.
 
 ## Frontend
 
