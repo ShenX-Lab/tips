@@ -1,0 +1,4 @@
+# Compatibility alias for the former preview command. Requires Compose 2.20+.
+name: tips-sqlite
+include:
+  - docker-compose.yml

@@ -1,0 +1,12 @@
+[Unit]
+Description=TIPS standalone Nginx
+PartOf=tips.service
+After=tips.service
+
+[Service]
+WorkingDirectory=@ROOT@
+Environment=PATH=/usr/local/sbin:/usr/sbin:/usr/bin:/bin
+ExecStart=@ROOT@/.venv/bin/python deploy/nginx.py
+Restart=on-failure
+KillSignal=SIGQUIT
+UMask=0077
